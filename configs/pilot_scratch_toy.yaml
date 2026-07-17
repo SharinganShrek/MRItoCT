@@ -1,0 +1,45 @@
+_base_: configs/data_toy.yaml
+
+experiment:
+  name: pilot_scratch_toy
+  method: scratch
+  output_dir: outputs/pilot_scratch_toy
+  checkpoint_dir: checkpoints/pilot_scratch_toy
+
+data:
+  train_split: splits/train_5.txt
+  val_split: splits/val.txt
+  patch_size: [32, 32, 24]
+  cache_dir: cache/preprocessed_toy
+  num_workers: 0
+  persistent_workers: false
+
+preprocessing:
+  cache_dir: cache/preprocessed_toy
+
+loss:
+  lambda_l1: 100.0
+  lambda_edge: 10.0
+  lambda_gan: 1.0
+  lambda_bone: 0.0
+  lambda_freq: 0.0
+  lambda_ssim: 0.0
+
+training:
+  max_iterations: 50
+  warmup_iterations: 10
+  amp: true
+  gradient_checkpointing: true
+  patches_per_volume: 2
+  log_every: 10
+  val_every: 50
+  save_every: 50
+  bone_aware_sampling: false
+
+early_stopping:
+  enabled: false
+
+inference:
+  roi_size: [32, 32, 24]
+  overlap: 0.25
+  sw_batch_size: 1

@@ -1,0 +1,13 @@
+_base_: [configs/base.yaml, configs/data.yaml]
+
+preprocessing:
+  cache_dir: cache/preprocessed
+  orient_to_ras: true
+  resample_ct_to_mr: true
+  mr:
+    norm: synct
+    p_low: 0.5
+    p_high: 99.5
+  ct:
+    hu_min: -1024.0
+    hu_max: 3071.0

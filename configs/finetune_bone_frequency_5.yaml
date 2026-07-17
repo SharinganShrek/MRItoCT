@@ -1,0 +1,2 @@
+# Alias matching the study CLI example
+_base_: configs/bone_frequency_finetune_5.yaml

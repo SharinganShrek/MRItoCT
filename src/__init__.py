@@ -1,0 +1,1 @@
+"""MRI→CT research package."""

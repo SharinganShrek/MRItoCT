@@ -1,0 +1,134 @@
+experiment:
+  name: base
+  method: standard_finetune  # zero_shot | scratch | standard_finetune | bone_frequency_finetune
+  output_dir: outputs/base
+  checkpoint_dir: checkpoints/base
+
+reproducibility:
+  seed: 42
+  deterministic: false
+
+data:
+  root: ""  # set in data.yaml or CLI
+  mr_filename: mr.nii.gz
+  ct_filename: ct.nii.gz
+  manifest_csv: null
+  cache_dir: cache/preprocessed
+  # Stored as [H, W, D]; converted internally to [D, H, W]
+  patch_size: [192, 192, 24]
+  num_workers: 2
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+  train_split: splits/train_5.txt
+  val_split: splits/val.txt
+  test_split: splits/test.txt
+  patch_sample_weights:
+    foreground: 0.4
+    bone: 0.3
+    boundary: 0.2
+    random: 0.1
+
+preprocessing:
+  cache_dir: cache/preprocessed
+  orient_to_ras: true
+  resample_ct_to_mr: true
+  mr:
+    # synct matches official inference normalization for pretrained compatibility
+    norm: synct
+    p_low: 0.5
+    p_high: 99.5
+    foreground_percentile: 1.0
+  ct:
+    # Official SynCT/JMI training range (run_inference denorm uses equivalent mapping)
+    hu_min: -1024.0
+    hu_max: 3071.0
+
+model:
+  input_nc: 1
+  output_nc: 1
+  ngf: 64
+  ndf: 64
+  n_blocks: 9
+  n_layers_D: 3
+  norm: instance
+  use_dropout: false
+  gan_mode: vanilla
+  strict_load: false
+  # Download official best_net_G.pth and set this path
+  pretrained_checkpoint: checkpoints/jmi/best_net_G.pth
+
+loss:
+  lambda_l1: 100.0
+  lambda_bone: 0.0
+  lambda_edge: 10.0
+  lambda_freq: 0.0
+  lambda_ssim: 0.0
+  lambda_gan: 1.0
+  l1_space: normalized
+  bone:
+    threshold_hu: 300.0
+    mode: hard
+    temperature: 50.0
+  frequency:
+    frequency_mode: radial_weighted
+    high_frequency_cutoff: 0.25
+    frequency_power: 1.0
+  ssim:
+    window_size: 7
+    data_range: 2.0
+
+optimizer:
+  generator_lr: 0.00002
+  discriminator_lr: 0.00001
+  scratch_generator_lr: 0.0002
+  scratch_discriminator_lr: 0.0002
+  betas: [0.5, 0.999]
+
+scheduler:
+  name: cosine
+  eta_min: 0.0
+
+training:
+  max_iterations: 10000
+  warmup_iterations: 3000
+  grad_accum_steps: 1
+  amp: true
+  gradient_checkpointing: true
+  patches_per_volume: 8
+  augment: true
+  bone_aware_sampling: true
+  log_every: 20
+  val_every: 500
+  save_every: 1000
+  resume: null
+
+early_stopping:
+  enabled: true
+  metric: val_bone_mae_hu
+  mode: min
+  patience: 20
+  min_delta: 0.5
+
+inference:
+  roi_size: [192, 192, 24]
+  overlap: 0.5
+  sw_batch_size: 1
+  blending: gaussian
+  checkpoint: null
+  use_synct_denorm: false
+
+evaluation:
+  air_hu: -500.0
+  soft_max_hu: 300.0
+  bone_hu: 300.0
+
+logging:
+  tensorboard: true
+  wandb: false
+  wandb_project: mri-ct-synthesis
+
+splits:
+  train_sizes: [5, 10, 20, 40]
+  n_val: 5
+  n_test: 10

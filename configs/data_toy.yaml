@@ -1,0 +1,18 @@
+_base_: configs/base.yaml
+
+data:
+  root: toy_dataset
+  mr_filename: mr.nii.gz
+  ct_filename: ct.nii.gz
+  cache_dir: cache/preprocessed_toy
+  # Toy volumes are 64x64x48 — use a small patch (H,W,D)
+  patch_size: [32, 32, 24]
+
+
+preprocessing:
+  cache_dir: cache/preprocessed_toy
+
+splits:
+  train_sizes: [5, 10, 20, 40]
+  n_val: 5
+  n_test: 10

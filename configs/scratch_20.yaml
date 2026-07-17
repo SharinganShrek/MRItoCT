@@ -1,0 +1,29 @@
+_base_: [configs/base.yaml, configs/data.yaml]
+
+experiment:
+  name: scratch_20
+  method: scratch
+  output_dir: outputs/scratch_20
+  checkpoint_dir: checkpoints/scratch_20
+
+data:
+  train_split: splits/train_20.txt
+  patch_size: [160, 160, 24]
+
+loss:
+  lambda_l1: 100.0
+  lambda_bone: 0.0
+  lambda_edge: 10.0
+  lambda_freq: 0.0
+  lambda_ssim: 0.0
+  lambda_gan: 1.0
+
+training:
+  warmup_iterations: 0
+  max_iterations: 15000
+  gradient_checkpointing: true
+  amp: true
+
+inference:
+  roi_size: [160, 160, 24]
+  checkpoint: checkpoints/scratch_20/best_bone_mae.pt

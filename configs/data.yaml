@@ -1,0 +1,14 @@
+_base_: configs/base.yaml
+
+data:
+  # Set this to your dataset root, e.g. "D:/SynthRAD"
+  root: "C:/Users/emrea/OneDrive/Masaüstü/Task1/Task1/brain"
+  mr_filename: mr.nii.gz
+  ct_filename: ct.nii.gz
+  # Optional alternative to folder layout:
+  # manifest_csv: manifests/pairs.csv
+
+splits:
+  train_sizes: [5, 10, 20, 40]
+  n_val: 5
+  n_test: 10

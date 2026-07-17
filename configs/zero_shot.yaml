@@ -1,0 +1,21 @@
+_base_: [configs/base.yaml, configs/data.yaml]
+
+experiment:
+  name: zero_shot
+  method: zero_shot
+  output_dir: outputs/zero_shot
+  checkpoint_dir: checkpoints/zero_shot
+
+model:
+  pretrained_checkpoint: checkpoints/jmi/best_net_G.pth
+
+inference:
+  roi_size: [192, 192, 24]
+  overlap: 0.5
+  sw_batch_size: 1
+  blending: gaussian
+  use_synct_denorm: true
+
+# Low-memory alternative (uncomment if OOM):
+# inference:
+#   roi_size: [160, 160, 24]

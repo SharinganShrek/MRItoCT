@@ -1,0 +1,11 @@
+_base_: configs/data_toy.yaml
+
+preprocessing:
+  cache_dir: cache/preprocessed_toy
+  orient_to_ras: true
+  resample_ct_to_mr: true
+  mr:
+    norm: synct
+  ct:
+    hu_min: -1024.0
+    hu_max: 3071.0

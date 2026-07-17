@@ -1,0 +1,17 @@
+# Mix-in for RTX 4060 8 GB — inherit or merge into experiment configs
+data:
+  patch_size: [160, 160, 24]
+  num_workers: 0
+  persistent_workers: false
+
+training:
+  amp: true
+  gradient_checkpointing: true
+  grad_accum_steps: 2
+  patches_per_volume: 4
+  val_every: 1000
+
+inference:
+  roi_size: [160, 160, 24]
+  overlap: 0.25
+  sw_batch_size: 1
