@@ -249,8 +249,8 @@ def build_moe_table() -> Path:
 
 
 def build_full_table() -> Path:
-    """Phase-1 methods + preserve/expert seeds (excludes Baseline FT and Joint MoE)."""
-    skip = {"global_baseline_ft_40", "bone_joint_ft_40"}
+    """Phase-1 methods + Baseline FT + preserve/expert seeds (excludes Joint MoE)."""
+    skip = {"bone_joint_ft_40"}
     models = [m for m in MODELS if m["key"] not in skip]
     ncols = 2 + len(models)
     fig, axes = plt.subplots(len(PATIENTS), ncols, figsize=(1.65 * ncols, 2.2 * len(PATIENTS)))
@@ -265,7 +265,7 @@ def build_full_table() -> Path:
             title = model["short"].replace(" ", "\n") if r == 0 else ""
             show_ct(axes[r, c + 2], mid_axial(load_sct(path)), title)
     fig.suptitle(
-        "Visual comparison — 3 patients × Phase-1 + preserve/expert models (mid-axial slice)",
+        "Visual comparison — 3 patients × Phase-1 + baseline + preserve/expert (mid-axial slice)",
         fontsize=10,
         y=1.02,
     )
