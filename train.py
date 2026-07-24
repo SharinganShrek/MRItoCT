@@ -16,6 +16,15 @@ from src.training.trainer import run_training
 from src.utils.config import load_config
 
 
+EXPERT_METHODS = {
+    "bone_residual",
+    "air_residual",
+    "tissue_moe",
+    "bone_oracle",
+    "joint_moe",
+}
+
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="MRI→CT cGAN training")
     p.add_argument("--config", required=True, help="Path to YAML config")
@@ -52,7 +61,13 @@ def _parse_overrides(items: list[str]) -> dict:
 def main() -> None:
     args = parse_args()
     config = load_config(args.config, overrides=_parse_overrides(args.override))
-    run_training(config)
+    method = str(config.get("experiment", {}).get("method", ""))
+    if method in EXPERT_METHODS:
+        from src.training.expert_trainer import run_expert_training
+
+        run_expert_training(config)
+    else:
+        run_training(config)
 
 
 if __name__ == "__main__":

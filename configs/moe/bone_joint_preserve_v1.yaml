@@ -1,0 +1,59 @@
+_base_: [configs/moe/bone_joint_ft_40.yaml]
+
+experiment:
+  name: bone_joint_preserve_v1
+  method: joint_moe
+  output_dir: outputs/bone_joint_preserve_v1
+  checkpoint_dir: checkpoints/bone_joint_preserve_v1
+
+moe:
+  resume_moe: checkpoints/bone_joint_ft_40/best_feasible_bone.pt
+  freeze_base: true
+  freeze_expert: false
+  freeze_gate: false
+  train_gate_only: false
+  reinit_gate: false
+  use_oracle_bone: false
+  gate_logit_threshold: 0.0
+  gate_temperature: 1.0
+
+loss:
+  moe:
+    global_l1: 1.0
+    global_ssim: 0.2
+    bone_union: 0.5
+    bone_fp: 0.45
+    bone_fp_intensity: 0.15
+    residual_leakage: 0.2
+    soft_preserve: 0.5
+    soft_preserve_dilate: 3
+    gating: 0.25
+    gating_dice: 0.1
+    gating_hard_neg: 0.15
+    gating_hard_neg_dilate: 5
+
+optimizer:
+  expert_lr: 0.00002
+
+checkpoint_selection:
+  mode: feasible_bone
+  mae_tolerance_ratio: 1.05
+  fp_score_weight: 80.0
+  precision_bonus: 30.0
+  volume_ratio_weight: 50.0
+  baseline_val_mae_hu: 105.35238189697266
+  baseline_val_ssim: 0.855175319314003
+
+early_stopping:
+  enabled: true
+  metric: val_union_bone_mae_hu
+  patience: 6
+  min_delta: 0.3
+
+training:
+  max_iterations: 1500
+  val_every: 250
+  save_every: 250
+
+inference:
+  checkpoint: checkpoints/bone_joint_preserve_v1/best_feasible_bone.pt

@@ -1,0 +1,41 @@
+_base_: [configs/base.yaml, configs/data.yaml]
+
+experiment:
+  name: global_baseline_ft_40
+  method: standard_finetune
+  output_dir: outputs/global_baseline_ft_40
+  checkpoint_dir: checkpoints/global_baseline_ft_40
+
+data:
+  train_split: splits/development_train_40.txt
+  val_split: splits/development_val.txt
+  test_split: splits/final_locked_test.txt
+  patch_size: [160, 160, 24]
+
+model:
+  pretrained_checkpoint: checkpoints/jmi/best_net_G.pth
+
+loss:
+  lambda_l1: 100.0
+  lambda_bone: 0.0
+  lambda_edge: 10.0
+  lambda_freq: 0.0
+  lambda_ssim: 0.0
+  lambda_gan: 1.0
+
+early_stopping:
+  metric: val_global_mae_hu
+  mode: min
+
+checkpoint_selection:
+  mode: global
+
+training:
+  warmup_iterations: 3000
+  max_iterations: 10000
+  gradient_checkpointing: true
+  amp: true
+
+inference:
+  roi_size: [160, 160, 24]
+  checkpoint: checkpoints/global_baseline_ft_40/best_global_mae.pt

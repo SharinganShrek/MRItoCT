@@ -1,0 +1,23 @@
+_base_: [configs/moe/bone_joint_preserve_v1.yaml]
+
+experiment:
+  name: bone_joint_preserve_v1b
+  output_dir: outputs/bone_joint_preserve_v1b
+  checkpoint_dir: checkpoints/bone_joint_preserve_v1b
+
+# Stronger leakage + soft preserve; mild FP bump (2x base 0.3)
+loss:
+  moe:
+    bone_fp: 0.6
+    bone_fp_intensity: 0.2
+    residual_leakage: 0.5
+    soft_preserve: 0.75
+    soft_preserve_dilate: 5
+    gating_hard_neg: 0.25
+
+training:
+  max_iterations: 1500
+  val_every: 250
+
+inference:
+  checkpoint: checkpoints/bone_joint_preserve_v1b/best_feasible_bone.pt

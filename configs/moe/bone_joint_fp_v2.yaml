@@ -1,0 +1,47 @@
+_base_: [configs/moe/bone_gate_only_v2.yaml]
+
+experiment:
+  name: bone_joint_fp_v2
+  method: joint_moe
+  output_dir: outputs/bone_joint_fp_v2
+  checkpoint_dir: checkpoints/bone_joint_fp_v2
+
+moe:
+  resume_moe: checkpoints/bone_gate_only_v2/best_feasible_bone.pt
+  freeze_base: true
+  freeze_expert: false
+  train_gate_only: false
+  reinit_gate: false
+  use_oracle_bone: false
+  bone_expert:
+    max_delta_hu: 300.0
+  gate:
+    ngf: 32
+    n_blocks: 4
+
+loss:
+  moe:
+    global_l1: 1.0
+    global_ssim: 0.25
+    bone_union: 0.4
+    bone_fp: 1.0
+    bone_fp_intensity: 0.5
+    residual_leakage: 0.5
+    gating: 0.5
+    gating_dice: 0.35
+    gating_tv: 0.05
+
+optimizer:
+  expert_lr: 0.00003
+
+checkpoint_selection:
+  fp_score_weight: 100.0
+  precision_bonus: 40.0
+
+training:
+  max_iterations: 3000
+  val_every: 300
+  save_every: 300
+
+inference:
+  checkpoint: checkpoints/bone_joint_fp_v2/best_feasible_bone.pt

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Optional
 
 import torch
-import torch.nn.functional as F
 
+from src.evaluation.hallucination_metrics import bone_hallucination_metrics
 from src.losses.edge_loss import EdgeLoss
 
 
@@ -45,14 +45,18 @@ def tissue_region_metrics(
     air_hu: float = -500.0,
     soft_max_hu: float = 300.0,
     bone_hu: float = 300.0,
+    internal_air: Optional[torch.Tensor] = None,
 ) -> Dict[str, float]:
     fg = foreground > 0.5
-    air_m = (gt_hu < air_hu) & fg
+    if internal_air is not None:
+        air_m = (internal_air > 0.5) & fg
+    else:
+        air_m = (gt_hu < air_hu) & fg
     bone_m = (gt_hu > bone_hu) & fg
     soft_m = (gt_hu >= air_hu) & (gt_hu <= soft_max_hu) & fg
 
     pred_air = pred_hu < air_hu
-    gt_air = gt_hu < air_hu
+    gt_air = air_m
     pred_bone = pred_hu > bone_hu
     gt_bone = gt_hu > bone_hu
 
@@ -60,16 +64,17 @@ def tissue_region_metrics(
 
     edge = EdgeLoss(use_official=True)
     with torch.no_grad():
-        # normalize-ish for edge magnitude stability
         edge_err = float(edge(pred_hu / 1000.0, gt_hu / 1000.0).item())
 
-    return {
+    out: Dict[str, float] = {
         "air_mae_hu": _safe_mae(pred_hu, gt_hu, air_m.float()),
         "soft_mae_hu": _safe_mae(pred_hu, gt_hu, soft_m.float()),
         "bone_mae_hu": _safe_mae(pred_hu, gt_hu, bone_m.float()),
-        "air_dice": _dice(pred_air & fg, gt_air & fg),
+        "air_dice": _dice(pred_air & fg, gt_air),
         "bone_dice": _dice(pred_bone & fg, gt_bone & fg),
         "bone_precision": bone_prec,
         "bone_recall": bone_rec,
         "edge_mae": edge_err,
     }
+    out.update(bone_hallucination_metrics(pred_hu, gt_hu, foreground, bone_hu=bone_hu))
+    return out

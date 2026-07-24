@@ -1,8 +1,8 @@
 _base_: configs/base.yaml
 
 data:
-  # Set this to your dataset root, e.g. "D:/SynthRAD"
-  root: "C:/Users/emrea/OneDrive/Masaüstü/Task1/Task1/brain"
+  # Local SynthRAD / Task1 brain paired MRI–CT root
+  root: "Task1/Task1/brain"
   mr_filename: mr.nii.gz
   ct_filename: ct.nii.gz
   # Optional alternative to folder layout:

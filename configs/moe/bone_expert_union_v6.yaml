@@ -1,0 +1,51 @@
+_base_: [configs/moe/bone_expert_fp_v5.yaml]
+
+experiment:
+  name: bone_expert_union_v6
+  method: bone_residual
+  output_dir: outputs/bone_expert_union_v6
+  checkpoint_dir: checkpoints/bone_expert_union_v6
+
+moe:
+  resume_moe: checkpoints/bone_expert_fp_v5/best_feasible_bone.pt
+  freeze_base: true
+  freeze_expert: false
+  freeze_gate: true
+  train_gate_only: false
+  reinit_gate: false
+  bone_expert:
+    max_delta_hu: 280.0
+
+loss:
+  moe:
+    global_l1: 1.0
+    global_ssim: 0.25
+    bone_union: 0.9
+    bone_fp: 0.7
+    bone_fp_intensity: 0.35
+    residual_leakage: 0.4
+    gating: 0.0
+    gating_dice: 0.0
+    gating_tv: 0.0
+
+optimizer:
+  expert_lr: 0.000025
+
+checkpoint_selection:
+  mae_tolerance_ratio: 1.05
+  fp_score_weight: 80.0
+  precision_bonus: 30.0
+
+early_stopping:
+  enabled: true
+  metric: val_union_bone_mae_hu
+  patience: 5
+  min_delta: 0.3
+
+training:
+  max_iterations: 2000
+  val_every: 250
+  save_every: 250
+
+inference:
+  checkpoint: checkpoints/bone_expert_union_v6/best_feasible_bone.pt

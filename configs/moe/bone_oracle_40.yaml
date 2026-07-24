@@ -1,0 +1,61 @@
+_base_: [configs/base.yaml, configs/data.yaml]
+
+experiment:
+  name: bone_oracle_40
+  method: bone_oracle
+  output_dir: outputs/bone_oracle_40
+  checkpoint_dir: checkpoints/bone_oracle_40
+
+data:
+  train_split: splits/development_train_40.txt
+  val_split: splits/development_val.txt
+  test_split: splits/final_locked_test.txt
+  patch_size: [160, 160, 24]
+
+moe:
+  base_checkpoint: checkpoints/global_baseline_ft_40/best_global_mae.pt
+  freeze_base: true
+  use_oracle_bone: true
+  use_oracle_air: false
+  include_air: false
+  bone_expert:
+    ngf: 32
+    n_blocks: 4
+    max_delta_hu: 500.0
+  gate:
+    ngf: 16
+    n_blocks: 3
+
+loss:
+  moe:
+    global_l1: 1.0
+    global_ssim: 0.2
+    bone_union: 0.5
+    bone_fp: 0.3
+    residual_leakage: 0.1
+    gating: 0.0  # oracle uses GT soft mask
+
+optimizer:
+  expert_lr: 0.0001
+
+checkpoint_selection:
+  mode: feasible_bone
+  baseline_val_mae_hu: 105.35238189697266
+  baseline_val_ssim: 0.855175319314003
+
+early_stopping:
+  enabled: false
+
+training:
+  max_iterations: 5000
+  val_every: 500
+  save_every: 500
+  warmup_iterations: 0
+  gradient_checkpointing: false
+  amp: true
+  bone_aware_sampling: true
+  patches_per_volume: 8
+
+inference:
+  roi_size: [160, 160, 24]
+  checkpoint: checkpoints/bone_oracle_40/last.pt

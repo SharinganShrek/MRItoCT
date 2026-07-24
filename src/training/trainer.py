@@ -124,16 +124,26 @@ class Trainer:
         self.early_stopping: Optional[EarlyStopping] = None
         if bool(es_cfg.get("enabled", True)):
             self.early_stopping = EarlyStopping(
-                metric=str(es_cfg.get("metric", "val_bone_mae_hu")),
+                metric=str(es_cfg.get("metric", "val_global_mae_hu")),
                 mode=str(es_cfg.get("mode", "min")),
                 patience=int(es_cfg.get("patience", 20)),
                 min_delta=float(es_cfg.get("min_delta", 0.5)),
             )
 
+        sel = config.get("checkpoint_selection", {})
+        self.ckpt_mode = str(sel.get("mode", "global"))
+        self.mae_tol = float(sel.get("mae_tolerance_ratio", 1.03))
+        self.ssim_tol = float(sel.get("ssim_tolerance_abs", 0.02))
+        self.baseline_mae = float(sel.get("baseline_val_mae_hu", float("nan")))
+        self.baseline_ssim = float(sel.get("baseline_val_ssim", float("nan")))
+
         self.best_metrics = {
             "val_global_mae_hu": float("inf"),
             "val_bone_mae_hu": float("inf"),
+            "val_union_bone_mae_hu": float("inf"),
+            "val_bone_fp_volume": float("inf"),
             "val_ssim": float("-inf"),
+            "feasible_bone_score": float("inf"),
         }
         self.iteration = 0
         self.epoch = 0
@@ -323,16 +333,52 @@ class Trainer:
             del fake_ab, real_ab, pred_fake, pred_real, loss_d
         return logs
 
+    def _is_feasible(self, val_metrics: Dict[str, float]) -> bool:
+        """Global MAE/SSIM feasibility vs frozen baseline (expert / MoE stages)."""
+        if not (self.baseline_mae == self.baseline_mae):  # NaN check
+            return True
+        mae = float(val_metrics.get("val_global_mae_hu", float("inf")))
+        ssim = float(val_metrics.get("val_ssim", float("-inf")))
+        mae_ok = mae <= self.baseline_mae * self.mae_tol
+        if self.baseline_ssim == self.baseline_ssim:
+            ssim_ok = ssim >= self.baseline_ssim - self.ssim_tol
+        else:
+            ssim_ok = True
+        return bool(mae_ok and ssim_ok)
+
     def _maybe_save_best(self, val_metrics: Dict[str, float]) -> None:
-        if val_metrics.get("val_global_mae_hu", float("inf")) < self.best_metrics["val_global_mae_hu"]:
-            self.best_metrics["val_global_mae_hu"] = val_metrics["val_global_mae_hu"]
+        mae = float(val_metrics.get("val_global_mae_hu", float("inf")))
+        ssim = float(val_metrics.get("val_ssim", float("-inf")))
+        if mae < self.best_metrics["val_global_mae_hu"]:
+            self.best_metrics["val_global_mae_hu"] = mae
             self._save("best_global_mae.pt")
-        if val_metrics.get("val_bone_mae_hu", float("inf")) < self.best_metrics["val_bone_mae_hu"]:
-            self.best_metrics["val_bone_mae_hu"] = val_metrics["val_bone_mae_hu"]
-            self._save("best_bone_mae.pt")
-        if val_metrics.get("val_ssim", float("-inf")) > self.best_metrics["val_ssim"]:
-            self.best_metrics["val_ssim"] = val_metrics["val_ssim"]
+        if ssim > self.best_metrics["val_ssim"]:
+            self.best_metrics["val_ssim"] = ssim
             self._save("best_ssim.pt")
+
+        # Legacy GT-bone MAE still logged for audit, but not used as primary selection
+        bone = float(val_metrics.get("val_bone_mae_hu", float("inf")))
+        if bone < self.best_metrics["val_bone_mae_hu"]:
+            self.best_metrics["val_bone_mae_hu"] = bone
+            self._save("best_bone_mae.pt")
+
+        if self.ckpt_mode == "feasible_bone":
+            union = float(
+                val_metrics.get(
+                    "val_union_bone_mae_hu",
+                    val_metrics.get("val_bone_mae_hu", float("inf")),
+                )
+            )
+            fp_vol = float(val_metrics.get("val_bone_fp_volume", 0.0))
+            if self._is_feasible(val_metrics):
+                # Lexicographic: union MAE primary, FP volume secondary
+                score = union + 1e-6 * fp_vol
+                if score < self.best_metrics["feasible_bone_score"]:
+                    self.best_metrics["feasible_bone_score"] = score
+                    self.best_metrics["val_union_bone_mae_hu"] = union
+                    self.best_metrics["val_bone_fp_volume"] = fp_vol
+                    self._save("best_feasible_bone.pt")
+
 
     def _save(self, name: str) -> None:
         save_checkpoint(

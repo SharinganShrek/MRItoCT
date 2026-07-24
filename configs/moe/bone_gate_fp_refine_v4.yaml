@@ -1,0 +1,58 @@
+_base_: [configs/moe/bone_gate_only_v3.yaml]
+
+experiment:
+  name: bone_gate_fp_refine_v4
+  method: bone_residual
+  output_dir: outputs/bone_gate_fp_refine_v4
+  checkpoint_dir: checkpoints/bone_gate_fp_refine_v4
+
+# From best gate-only feasible: keep expert frozen, only shrink FP via gate.
+moe:
+  resume_moe: checkpoints/bone_gate_only_v3/best_feasible_bone.pt
+  freeze_base: true
+  freeze_expert: true
+  train_gate_only: true
+  reinit_gate: false
+  use_oracle_bone: false
+  bone_expert:
+    max_delta_hu: 200.0
+  gate:
+    ngf: 32
+    n_blocks: 4
+    logit_bias: -3.0
+
+loss:
+  moe:
+    global_l1: 1.0
+    global_ssim: 0.25
+    bone_union: 0.4
+    bone_fp: 2.5
+    bone_fp_intensity: 1.2
+    residual_leakage: 0.6
+    gating: 0.25
+    gating_dice: 0.2
+    gating_tv: 0.08
+
+optimizer:
+  expert_lr: 0.0001
+
+checkpoint_selection:
+  mode: feasible_bone
+  mae_tolerance_ratio: 1.05
+  ssim_tolerance_abs: 0.025
+  fp_score_weight: 150.0
+  precision_bonus: 50.0
+
+early_stopping:
+  enabled: true
+  metric: val_bone_fp_volume
+  patience: 8
+  min_delta: 500.0
+
+training:
+  max_iterations: 3000
+  val_every: 300
+  save_every: 300
+
+inference:
+  checkpoint: checkpoints/bone_gate_fp_refine_v4/best_feasible_bone.pt

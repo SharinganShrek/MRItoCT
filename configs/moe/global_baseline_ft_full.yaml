@@ -1,0 +1,12 @@
+_base_: [configs/moe/global_baseline_ft_40.yaml]
+
+experiment:
+  name: global_baseline_ft_full
+  output_dir: outputs/global_baseline_ft_full
+  checkpoint_dir: checkpoints/global_baseline_ft_full
+
+data:
+  train_split: splits/development_train_full.txt
+
+inference:
+  checkpoint: checkpoints/global_baseline_ft_full/best_global_mae.pt

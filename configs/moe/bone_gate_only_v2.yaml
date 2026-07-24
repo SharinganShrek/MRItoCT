@@ -1,0 +1,59 @@
+_base_: [configs/moe/bone_residual_gate_40.yaml]
+
+experiment:
+  name: bone_gate_only_v2
+  method: bone_residual
+  output_dir: outputs/bone_gate_only_v2
+  checkpoint_dir: checkpoints/bone_gate_only_v2
+
+# Critical fix: oracle never trained the gate. Freeze expert, re-init + train gate only.
+moe:
+  base_checkpoint: checkpoints/global_baseline_ft_40/best_global_mae.pt
+  resume_moe: checkpoints/bone_oracle_40/last.pt
+  freeze_base: true
+  freeze_expert: true
+  train_gate_only: true
+  reinit_gate: true
+  use_oracle_bone: false
+  bone_expert:
+    max_delta_hu: 350.0
+  gate:
+    ngf: 32
+    n_blocks: 4
+
+loss:
+  moe:
+    global_l1: 1.0
+    global_ssim: 0.2
+    bone_union: 0.35
+    bone_fp: 0.8
+    bone_fp_intensity: 0.4
+    residual_leakage: 0.35
+    gating: 1.0
+    gating_dice: 0.5
+    gating_tv: 0.05
+
+optimizer:
+  expert_lr: 0.0002
+
+checkpoint_selection:
+  mode: feasible_bone
+  baseline_val_mae_hu: 105.35238189697266
+  baseline_val_ssim: 0.855175319314003
+  fp_score_weight: 80.0
+  precision_bonus: 30.0
+
+early_stopping:
+  enabled: true
+  metric: val_union_bone_mae_hu
+  patience: 12
+  min_delta: 0.25
+
+training:
+  max_iterations: 4000
+  val_every: 400
+  save_every: 400
+  log_every: 20
+
+inference:
+  checkpoint: checkpoints/bone_gate_only_v2/best_feasible_bone.pt

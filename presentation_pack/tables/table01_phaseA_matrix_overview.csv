@@ -1,0 +1,14 @@
+experiment,method,n_train,mae_hu_mean,mae_hu_std,bone_mae_hu_mean,ssim_mean,psnr_mean,bone_dice_mean,soft_mae_hu_mean
+zero_shot,zero_shot,0,771.49,76.4,1183.64,0.2941,9.63,0.2083,710.79
+scratch_5,scratch,5,120.64,13.67,306.25,0.8347,21.86,0.7931,99.73
+scratch_10,scratch,10,111.47,12.27,304.09,0.8458,22.43,0.8014,80.71
+scratch_20,scratch,20,108.23,7.06,280.07,0.8562,22.69,0.8297,86.85
+scratch_40,scratch,40,172.28,18.0,536.34,0.8042,19.47,0.6005,129.92
+standard_finetune_5,standard_finetune,5,118.79,18.67,349.87,0.8451,21.88,0.7898,92.29
+standard_finetune_10,standard_finetune,10,114.58,14.22,320.62,0.8458,22.24,0.8012,81.22
+standard_finetune_20,standard_finetune,20,105.38,10.22,302.35,0.8636,22.85,0.8154,78.21
+standard_finetune_40,standard_finetune,40,110.42,12.46,317.06,0.8569,22.5,0.7987,78.66
+bone_frequency_finetune_5,bone_frequency_finetune,5,752.79,98.25,218.37,0.0901,10.39,0.2264,504.83
+bone_frequency_finetune_10,bone_frequency_finetune,10,772.22,52.99,212.81,0.1055,10.21,0.2364,565.31
+bone_frequency_finetune_20,bone_frequency_finetune,20,669.91,33.81,209.72,0.1757,11.1,0.2437,499.27
+bone_frequency_finetune_40,bone_frequency_finetune,40,705.2,37.77,207.07,0.2325,10.67,0.2443,514.94

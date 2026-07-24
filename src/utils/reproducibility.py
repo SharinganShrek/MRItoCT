@@ -106,12 +106,28 @@ def get_rng_states() -> Dict[str, Any]:
     return states
 
 
+def _as_cpu_byte_tensor(state: Any) -> torch.Tensor:
+    """Normalize RNG blobs for torch.set_rng_state after CUDA map_location loads."""
+    if torch.is_tensor(state):
+        state = state.detach().to("cpu").contiguous()
+        if state.dtype != torch.uint8:
+            state = state.to(torch.uint8)
+        # map_location=cuda turns ByteTensor into a plain uint8 CUDA tensor;
+        # set_rng_state requires a CPU torch.ByteTensor.
+        return torch.ByteTensor(state.numpy())
+    return torch.ByteTensor(np.asarray(state, dtype=np.uint8))
+
+
 def set_rng_states(states: Dict[str, Any]) -> None:
     if "python" in states:
         random.setstate(states["python"])
     if "numpy" in states:
         np.random.set_state(states["numpy"])
     if "torch" in states:
-        torch.set_rng_state(states["torch"])
+        torch.set_rng_state(_as_cpu_byte_tensor(states["torch"]))
     if "torch_cuda" in states and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(states["torch_cuda"])
+        cuda_states = states["torch_cuda"]
+        if isinstance(cuda_states, (list, tuple)):
+            torch.cuda.set_rng_state_all([_as_cpu_byte_tensor(s) for s in cuda_states])
+        else:
+            torch.cuda.set_rng_state(_as_cpu_byte_tensor(cuda_states))

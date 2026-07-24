@@ -1,0 +1,29 @@
+_base_: [configs/moe/bone_joint_preserve_v1_expert.yaml]
+
+experiment:
+  name: bone_joint_preserve_v1_expert_b
+  output_dir: outputs/bone_joint_preserve_v1_expert_b
+  checkpoint_dir: checkpoints/bone_joint_preserve_v1_expert_b
+
+moe:
+  resume_moe: checkpoints/bone_joint_preserve_v1_expert/best_feasible_bone.pt
+  freeze_gate: true
+  bone_expert:
+    max_delta_hu: 320.0
+
+loss:
+  moe:
+    bone_union: 1.0
+    bone_fp: 0.3
+    residual_leakage: 0.2
+    soft_preserve: 0.25
+
+optimizer:
+  expert_lr: 0.00002
+
+training:
+  max_iterations: 1000
+  val_every: 200
+
+inference:
+  checkpoint: checkpoints/bone_joint_preserve_v1_expert_b/best_feasible_bone.pt

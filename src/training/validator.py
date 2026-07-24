@@ -71,10 +71,14 @@ def validate(
     rename = {
         "mae_hu_mean": "val_global_mae_hu",
         "bone_mae_hu_mean": "val_bone_mae_hu",
+        "union_bone_mae_hu_mean": "val_union_bone_mae_hu",
+        "bone_fp_volume_mean": "val_bone_fp_volume",
+        "bone_precision_mean": "val_bone_precision",
         "soft_mae_hu_mean": "val_soft_mae_hu",
         "air_mae_hu_mean": "val_air_mae_hu",
         "ssim_mean": "val_ssim",
         "bone_dice_mean": "val_bone_dice",
+        "bone_volume_ratio_mean": "val_bone_volume_ratio",
     }
     for src, dst in rename.items():
         if src in summary:

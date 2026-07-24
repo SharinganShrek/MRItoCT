@@ -1,0 +1,5 @@
+patient,method,mae_hu,ssim,bone_mae_hu,bone_dice,bone_precision,bone_recall,soft_mae_hu,psnr
+1BA222,zero_shot,792.02,0.3265,1143.93,0.2309,0.1817,0.3167,671.63,9.52
+1BA222,scratch_20,104.07,0.8885,242.52,0.8647,0.8606,0.8689,75.74,22.9
+1BA222,standard_finetune_20,99.24,0.897,251.31,0.8663,0.8652,0.8673,65.88,23.47
+1BA222,bone_frequency_finetune_40,680.57,0.2383,188.84,0.2618,0.1506,0.9997,515.46,10.87

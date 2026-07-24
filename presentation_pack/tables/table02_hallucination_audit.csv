@@ -1,0 +1,3 @@
+method,bone_dice,bone_precision,bone_recall,bone_volume_ratio,bone_fp_volume_mean
+standard_finetune_20,0.8154,0.8444,0.7945,,
+bone_frequency_finetune_40,0.2808,0.1638,0.9986,6.216,2813131.3

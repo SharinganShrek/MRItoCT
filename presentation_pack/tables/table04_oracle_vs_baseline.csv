@@ -1,0 +1,9 @@
+metric,baseline,oracle,delta
+mae_hu_mean,105.3432,96.5838,-8.7594
+union_bone_mae_hu_mean,338.946,264.2567,-74.6894
+bone_mae_hu_mean,315.4284,229.4645,-85.9639
+bone_dice_mean,0.8092,0.8969,0.0878
+ssim_mean,0.8572,0.8717,0.0146
+bone_precision_mean,0.8252,0.8402,0.015
+go_no_go.pass,,True,
+fp_volume_improved,,False,

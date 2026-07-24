@@ -1,0 +1,14 @@
+_base_: [configs/moe/global_baseline_ft_40.yaml]
+
+experiment:
+  name: global_baseline_ft_40
+  method: standard_finetune
+  output_dir: outputs/global_baseline_ft_40
+  checkpoint_dir: checkpoints/global_baseline_ft_40
+
+# Full confirmatory baseline (development_train_40). Expect multi-hour run on RTX 4060.
+training:
+  max_iterations: 10000
+  val_every: 500
+  save_every: 1000
+  log_every: 20

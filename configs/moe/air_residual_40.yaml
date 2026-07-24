@@ -1,0 +1,27 @@
+_base_: [configs/moe/bone_residual_gate_40.yaml]
+
+experiment:
+  name: air_residual_40
+  method: air_residual
+  output_dir: outputs/air_residual_40
+  checkpoint_dir: checkpoints/air_residual_40
+
+moe:
+  resume_moe: checkpoints/bone_joint_ft_40/best_feasible_bone.pt
+  include_air: true
+  use_oracle_air: false
+  freeze_base: true
+  air_expert:
+    ngf: 24
+    n_blocks: 4
+    max_delta_hu: 500.0
+
+loss:
+  moe:
+    air_fp: 0.3
+    air_leakage: 0.1
+    air_union: 0.5
+
+# ONLY run after bone oracle go/no-go passes
+inference:
+  checkpoint: checkpoints/air_residual_40/best_feasible_bone.pt

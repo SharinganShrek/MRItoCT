@@ -11,7 +11,7 @@ from torch.optim.lr_scheduler import CosineAnnealingLR, LambdaLR, ReduceLROnPlat
 class EarlyStopping:
     def __init__(
         self,
-        metric: str = "val_bone_mae_hu",
+        metric: str = "val_global_mae_hu",
         mode: str = "min",
         patience: int = 20,
         min_delta: float = 0.5,

@@ -1,0 +1,29 @@
+_base_: [configs/base.yaml, configs/data.yaml]
+
+experiment:
+  name: global_baseline_scratch_40
+  method: scratch
+  output_dir: outputs/global_baseline_scratch_40
+  checkpoint_dir: checkpoints/global_baseline_scratch_40
+
+data:
+  train_split: splits/development_train_40.txt
+  val_split: splits/development_val.txt
+  test_split: splits/final_locked_test.txt
+  patch_size: [160, 160, 24]
+
+early_stopping:
+  metric: val_global_mae_hu
+
+checkpoint_selection:
+  mode: global
+
+training:
+  warmup_iterations: 3000
+  max_iterations: 10000
+  gradient_checkpointing: true
+  amp: true
+
+inference:
+  roi_size: [160, 160, 24]
+  checkpoint: checkpoints/global_baseline_scratch_40/best_global_mae.pt

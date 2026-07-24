@@ -1,0 +1,15 @@
+_base_: [configs/moe/bone_joint_preserve_v1.yaml]
+
+experiment:
+  name: bone_joint_preserve_v1_seed2026
+  output_dir: outputs/bone_joint_preserve_v1_seed2026
+  checkpoint_dir: checkpoints/bone_joint_preserve_v1_seed2026
+
+reproducibility:
+  seed: 2026
+
+moe:
+  resume_moe: checkpoints/bone_joint_ft_40/best_feasible_bone.pt
+
+inference:
+  checkpoint: checkpoints/bone_joint_preserve_v1_seed2026/best_feasible_bone.pt

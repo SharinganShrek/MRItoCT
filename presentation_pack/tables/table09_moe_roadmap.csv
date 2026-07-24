@@ -1,0 +1,6 @@
+stage,mae_improvement_hu,union_rel_pct,dice_gain_x100
+Oracle (dev-val),8.759,22.036,8.778
+Joint MoE (locked n=30),0.089,6.593,0.507
+Preserve+exp seed 42,2.05,6.39,0.43
+Preserve+exp seed 2026,2.05,6.73,0.46
+Preserve+exp seed 1337,2.1,6.76,0.45

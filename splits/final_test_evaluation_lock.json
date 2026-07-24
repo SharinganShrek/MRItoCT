@@ -1,0 +1,7 @@
+{
+  "config": "configs/moe/bone_joint_ft_40.yaml",
+  "output_dir": "outputs\\bone_joint_ft_40",
+  "split": "splits/final_locked_test.txt",
+  "evaluated_utc": "2026-07-21T19:09:22.016011+00:00",
+  "note": "Confirmatory one-shot evaluation"
+}

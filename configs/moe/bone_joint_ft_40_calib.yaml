@@ -1,0 +1,16 @@
+_base_: [configs/moe/bone_joint_ft_40.yaml]
+
+# Inference-only calibration from development_val τ/T sweep (no retrain).
+# Closest FP-safe point: union ~4.9%, soft Δ~0.15, fp_ok.
+experiment:
+  name: bone_joint_ft_40_calib_t1p5_T0p5
+  method: joint_moe
+  output_dir: outputs/bone_joint_ft_40_calib_t1p5_T0p5
+
+moe:
+  gate_logit_threshold: 1.5
+  gate_temperature: 0.5
+  gate_threshold: null
+
+inference:
+  checkpoint: checkpoints/bone_joint_ft_40/best_feasible_bone.pt

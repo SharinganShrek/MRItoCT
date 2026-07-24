@@ -1,0 +1,12 @@
+_base_: [configs/moe/bone_joint_ft_40.yaml]
+
+experiment:
+  name: bone_joint_ft_40_seed1337
+  output_dir: outputs/bone_joint_ft_40_seed1337
+  checkpoint_dir: checkpoints/bone_joint_ft_40_seed1337
+
+reproducibility:
+  seed: 1337
+
+inference:
+  checkpoint: checkpoints/bone_joint_ft_40_seed1337/best_feasible_bone.pt

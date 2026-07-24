@@ -1,0 +1,17 @@
+_base_: [configs/moe/bone_residual_gate_40.yaml]
+
+experiment:
+  name: bone_ablation_no_leakage_40
+  method: bone_residual
+  output_dir: outputs/bone_ablation_no_leakage_40
+  checkpoint_dir: checkpoints/bone_ablation_no_leakage_40
+
+moe:
+  resume_moe: null
+
+loss:
+  moe:
+    residual_leakage: 0.0
+
+inference:
+  checkpoint: checkpoints/bone_ablation_no_leakage_40/best_feasible_bone.pt

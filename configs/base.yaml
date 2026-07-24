@@ -105,10 +105,21 @@ training:
 
 early_stopping:
   enabled: true
-  metric: val_bone_mae_hu
+  # Prefer global reconstruction; do not select on GT-only bone MAE
+  metric: val_global_mae_hu
   mode: min
   patience: 20
   min_delta: 0.5
+
+checkpoint_selection:
+  # Baseline: minimize global MAE (also track SSIM)
+  primary: val_global_mae_hu
+  # Expert / MoE stages: among feasible global MAE/SSIM, prefer union-bone + FP
+  mode: global  # global | feasible_bone
+  mae_tolerance_ratio: 1.03
+  ssim_tolerance_abs: 0.02
+  baseline_mae_key: baseline_val_mae_hu
+  baseline_ssim_key: baseline_val_ssim
 
 inference:
   roi_size: [192, 192, 24]
@@ -122,6 +133,8 @@ evaluation:
   air_hu: -500.0
   soft_max_hu: 300.0
   bone_hu: 300.0
+  temperature_hu: 50.0
+
 
 logging:
   tensorboard: true

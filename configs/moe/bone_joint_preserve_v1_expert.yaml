@@ -1,0 +1,40 @@
+_base_: [configs/moe/bone_joint_preserve_v1.yaml]
+
+# Keep v1's conservative predicted gate; push bone residual only.
+experiment:
+  name: bone_joint_preserve_v1_expert
+  output_dir: outputs/bone_joint_preserve_v1_expert
+  checkpoint_dir: checkpoints/bone_joint_preserve_v1_expert
+
+moe:
+  resume_moe: checkpoints/bone_joint_preserve_v1/best_feasible_bone.pt
+  freeze_gate: true
+  freeze_expert: false
+  train_gate_only: false
+
+loss:
+  moe:
+    bone_union: 0.9
+    bone_fp: 0.35
+    bone_fp_intensity: 0.1
+    residual_leakage: 0.25
+    soft_preserve: 0.35
+    soft_preserve_dilate: 3
+    gating: 0.0
+    gating_dice: 0.0
+    gating_hard_neg: 0.0
+
+optimizer:
+  expert_lr: 0.000025
+
+checkpoint_selection:
+  fp_score_weight: 70.0
+  precision_bonus: 25.0
+  volume_ratio_weight: 40.0
+
+training:
+  max_iterations: 1500
+  val_every: 250
+
+inference:
+  checkpoint: checkpoints/bone_joint_preserve_v1_expert/best_feasible_bone.pt

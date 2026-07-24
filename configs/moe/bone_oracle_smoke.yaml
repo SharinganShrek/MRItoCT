@@ -1,0 +1,24 @@
+_base_: [configs/moe/bone_oracle_40.yaml]
+
+experiment:
+  name: bone_oracle_smoke
+  output_dir: outputs/bone_oracle_smoke
+  checkpoint_dir: checkpoints/bone_oracle_smoke
+
+# Smoke: reuse exploratory standard_finetune_20 as frozen base if new baseline not trained yet
+moe:
+  base_checkpoint: checkpoints/standard_finetune_20/best_bone_mae.pt
+  use_oracle_bone: true
+
+training:
+  max_iterations: 20
+  val_every: 100
+  save_every: 10
+  log_every: 5
+  patches_per_volume: 2
+
+data:
+  # Use legacy exploratory train for smoke only if confirmatory cache patients overlap
+  train_split: splits/development_train_40.txt
+  val_split: splits/development_val.txt
+  num_workers: 0

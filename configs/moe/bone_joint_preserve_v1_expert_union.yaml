@@ -1,0 +1,8 @@
+_base_: [configs/moe/bone_joint_preserve_v1_expert.yaml]
+
+experiment:
+  name: bone_joint_preserve_v1_expert_union
+  output_dir: outputs/bone_joint_preserve_v1_expert_union
+
+inference:
+  checkpoint: checkpoints/bone_joint_preserve_v1_expert/best_union_bone.pt
